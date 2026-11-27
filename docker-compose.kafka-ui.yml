@@ -1,0 +1,12 @@
+networks:
+  banco-kafka-net:
+    external: true
+
+services:
+  kafka-ui:
+    image: provectuslabs/kafka-ui:latest
+    ports: ["8090:8080"]
+    environment:
+      KAFKA_CLUSTERS_0_NAME: banco
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka-1:29092,kafka-2:29092
+    networks: [banco-kafka-net]

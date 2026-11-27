@@ -25,5 +25,7 @@
         <module>ms-cheques</module>
         <module>ms-notificaciones</module>
         <module>ms-rabbit-admin</module>
+        <module>ms-analitica</module>
+        <module>ms-kafka-admin</module>
     </modules>
 </project>
