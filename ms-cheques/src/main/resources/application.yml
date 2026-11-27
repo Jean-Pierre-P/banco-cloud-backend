@@ -24,6 +24,16 @@ spring:
     port: 5672
     username: ${RABBIT_USER:admin}
     password: ${RABBIT_PASS:admin123}
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP:localhost:9092,localhost:9093}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JacksonJsonSerializer
+      acks: all
+      retries: 3
+      properties:
+        enable.idempotence: true
+        spring.json.add.type.headers: false
   security:
     oauth2:
       resourceserver:
@@ -45,3 +55,6 @@ app:
       cheque-emitido: cheque.emitido
       cheque-estado: cheque.estado
       cheque-devuelto: cheque.devuelto
+  kafka:
+    topics:
+      eventos: cheques.eventos

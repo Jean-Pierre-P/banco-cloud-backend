@@ -2,6 +2,7 @@ package cl.duoc.bancocloud.cheques.service;
 
 import cl.duoc.bancocloud.cheques.dto.EmitirChequeRequest;
 import cl.duoc.bancocloud.cheques.exception.ChequeNoEncontradoException;
+import cl.duoc.bancocloud.cheques.messaging.kafka.producer.ChequeKafkaProducer;
 import cl.duoc.bancocloud.cheques.messaging.producer.ChequeEventProducer;
 import cl.duoc.bancocloud.cheques.model.Cheque;
 import cl.duoc.bancocloud.cheques.model.EstadoCheque;
@@ -15,10 +16,13 @@ public class ChequeService {
 
     private final ChequeRepository repository;
     private final ChequeEventProducer producer;
+    private final ChequeKafkaProducer kafkaProducer;
 
-    public ChequeService(ChequeRepository repository, ChequeEventProducer producer) {
+    public ChequeService(ChequeRepository repository, ChequeEventProducer producer,
+                         ChequeKafkaProducer kafkaProducer) {
         this.repository = repository;
         this.producer = producer;
+        this.kafkaProducer = kafkaProducer;
     }
 
     @Transactional
@@ -30,7 +34,8 @@ public class ChequeService {
         c.setFecha(req.fecha());
         c.setEstado(EstadoCheque.EMITIDO);
         Cheque guardado = repository.save(c);
-        producer.publicarEmitido(guardado);   // tarea asíncrona: notificar al cliente
+        producer.publicarEmitido(guardado);   // tarea asíncrona: notificar al cliente (RabbitMQ)
+        kafkaProducer.publicar(guardado, "EMITIDO");   // streaming / analítica (Kafka)
         return guardado;
     }
 
@@ -54,6 +59,7 @@ public class ChequeService {
         c.setEstado(nuevo);
         Cheque guardado = repository.save(c);
         producer.publicarEstadoCambiado(guardado);
+        kafkaProducer.publicar(guardado, "ESTADO_CAMBIADO");
         return guardado;
     }
 
@@ -65,6 +71,7 @@ public class ChequeService {
         c.setMotivoDevolucion(motivo);
         Cheque guardado = repository.save(c);
         producer.publicarDevuelto(guardado);
+        kafkaProducer.publicar(guardado, "DEVUELTO");
         return guardado;
     }
 

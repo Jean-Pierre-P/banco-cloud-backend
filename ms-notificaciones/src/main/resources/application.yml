@@ -13,6 +13,21 @@ spring:
       simple:
         acknowledge-mode: manual
         default-requeue-rejected: false
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP:localhost:9092,localhost:9093}
+    consumer:
+      group-id: auditoria-group
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
+      properties:
+        spring.deserializer.value.delegate.class: org.springframework.kafka.support.serializer.JacksonJsonDeserializer
+        spring.json.value.default.type: cl.duoc.bancocloud.notificaciones.event.ChequeEvent
+        spring.json.use.type.headers: false
+        spring.json.trusted.packages: cl.duoc.bancocloud.notificaciones.event
+    listener:
+      ack-mode: record
 
 app:
   messaging:
@@ -37,3 +52,6 @@ app:
         name: banco.usuarios.acceso.queue
         dlq: banco.usuarios.acceso.dlq
         routing-key: banco.routing.acceso
+  kafka:
+    topics:
+      eventos: cheques.eventos
