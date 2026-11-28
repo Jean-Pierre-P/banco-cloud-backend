@@ -9,9 +9,8 @@ import org.springframework.stereotype.Component;
 
 /**
  * Segundo consumer group sobre el MISMO tópico "cheques.eventos": "auditoria-group" recibe todos los
- * eventos, independientemente de "analitica-group" (ms-analitica). Así se ve la diferencia con las colas
- * de RabbitMQ: en Kafka varios grupos leen el mismo flujo sin competir entre sí.
- * No interfiere con los @RabbitListener de las notificaciones.
+ * eventos, independientemente de "analitica-group" (ms-analitica).
+ * Valida que el payload no sea null para evitar bloqueos ante mensajes mal formados.
  */
 @Component
 public class AuditoriaKafkaConsumer {
@@ -21,6 +20,11 @@ public class AuditoriaKafkaConsumer {
     @KafkaListener(topics = "${app.kafka.topics.eventos}", groupId = "${spring.kafka.consumer.group-id}")
     public void auditar(ConsumerRecord<String, ChequeEvent> record) {
         ChequeEvent e = record.value();
+        if (e == null) {
+            log.error("AUDITORIA Kafka: mensaje inválido/no deserializable [partición {} offset {} clave={}]",
+                    record.partition(), record.offset(), record.key());
+            return;
+        }
         log.info("AUDITORIA Kafka [partición {} offset {}] cheque={} cliente={} tipo={} estado={} monto={}",
                 record.partition(), record.offset(), e.chequeId(), e.clienteId(), e.tipoEvento(), e.estado(), e.monto());
     }
