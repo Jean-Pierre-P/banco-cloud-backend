@@ -4,7 +4,7 @@ import cl.duoc.bancocloud.kafkaadmin.dto.ConsumerGroupResponse;
 import cl.duoc.bancocloud.kafkaadmin.exception.RecursoNoEncontradoException;
 import org.apache.kafka.clients.admin.Admin;
 import org.apache.kafka.clients.admin.ConsumerGroupDescription;
-import org.apache.kafka.clients.admin.ConsumerGroupListing;
+import org.apache.kafka.clients.admin.GroupListing;
 import org.apache.kafka.clients.admin.ListOffsetsResult.ListOffsetsResultInfo;
 import org.apache.kafka.clients.admin.MemberDescription;
 import org.apache.kafka.clients.admin.OffsetSpec;
@@ -31,8 +31,8 @@ public class KafkaConsumerGroupService {
     }
 
     public List<String> listar() {
-        return esperar(admin.listConsumerGroups().all(), "lista de consumer groups").stream()
-                .map(ConsumerGroupListing::groupId)
+        return esperar(admin.listGroups().all(), "lista de consumer groups").stream()
+                .map(GroupListing::groupId)
                 .sorted()
                 .toList();
     }
