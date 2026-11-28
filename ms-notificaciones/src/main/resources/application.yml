@@ -55,3 +55,4 @@ app:
   kafka:
     topics:
       eventos: cheques.eventos
+      metricas: cheques.metricas
