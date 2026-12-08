@@ -1,45 +1,66 @@
-# Clúster Kafka (Zookeeper + 2 brokers). Levantar:  docker compose -f docker-compose.kafka.yml up -d
 networks:
   banco-kafka-net:
     name: banco-kafka-net
 
+x-zk: &zk
+  image: confluentinc/cp-zookeeper:7.6.1
+  networks: [banco-kafka-net]
+x-zk-env: &zk-env
+  ZOOKEEPER_CLIENT_PORT: 2181
+  ZOOKEEPER_TICK_TIME: 2000
+  ZOOKEEPER_INIT_LIMIT: 5
+  ZOOKEEPER_SYNC_LIMIT: 2
+  ZOOKEEPER_SERVERS: zookeeper-1:2888:3888;zookeeper-2:2888:3888;zookeeper-3:2888:3888
+
+x-kafka: &kafka
+  image: confluentinc/cp-kafka:7.6.1
+  depends_on: [zookeeper-1, zookeeper-2, zookeeper-3]
+  networks: [banco-kafka-net]
+x-kafka-env: &kafka-env
+  KAFKA_ZOOKEEPER_CONNECT: zookeeper-1:2181,zookeeper-2:2181,zookeeper-3:2181
+  KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT
+  KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+  KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 3
+  KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+
 services:
-  zookeeper:
-    image: confluentinc/cp-zookeeper:7.6.1
-    container_name: banco-zookeeper
-    environment:
-      ZOOKEEPER_CLIENT_PORT: 2181
-      ZOOKEEPER_TICK_TIME: 2000
-    networks: [banco-kafka-net]
+  zookeeper-1:
+    <<: *zk
+    container_name: banco-zookeeper-1
+    environment: { <<: *zk-env, ZOOKEEPER_SERVER_ID: 1 }
+  zookeeper-2:
+    <<: *zk
+    container_name: banco-zookeeper-2
+    environment: { <<: *zk-env, ZOOKEEPER_SERVER_ID: 2 }
+  zookeeper-3:
+    <<: *zk
+    container_name: banco-zookeeper-3
+    environment: { <<: *zk-env, ZOOKEEPER_SERVER_ID: 3 }
 
   kafka-1:
-    image: confluentinc/cp-kafka:7.6.1
+    <<: *kafka
     container_name: banco-kafka-1
-    depends_on: [zookeeper]
     ports: ["9092:9092"]
     environment:
+      <<: *kafka-env
       KAFKA_BROKER_ID: 1
-      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
       KAFKA_LISTENERS: INTERNAL://0.0.0.0:29092,EXTERNAL://0.0.0.0:9092
       KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka-1:29092,EXTERNAL://localhost:9092
-      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT
-      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
-      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 2
-      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
-    networks: [banco-kafka-net]
-
   kafka-2:
-    image: confluentinc/cp-kafka:7.6.1
+    <<: *kafka
     container_name: banco-kafka-2
-    depends_on: [zookeeper]
     ports: ["9093:9093"]
     environment:
+      <<: *kafka-env
       KAFKA_BROKER_ID: 2
-      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
       KAFKA_LISTENERS: INTERNAL://0.0.0.0:29092,EXTERNAL://0.0.0.0:9093
       KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka-2:29092,EXTERNAL://localhost:9093
-      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT
-      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
-      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 2
-      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
-    networks: [banco-kafka-net]
+  kafka-3:
+    <<: *kafka
+    container_name: banco-kafka-3
+    ports: ["9094:9094"]
+    environment:
+      <<: *kafka-env
+      KAFKA_BROKER_ID: 3
+      KAFKA_LISTENERS: INTERNAL://0.0.0.0:29092,EXTERNAL://0.0.0.0:9094
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka-3:29092,EXTERNAL://localhost:9094
