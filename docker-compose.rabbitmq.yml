@@ -1,0 +1,51 @@
+services:
+  rabbit1:
+    image: rabbitmq:3.13-management
+    container_name: banco-rabbit-1
+    hostname: rabbit1
+    restart: unless-stopped
+    ports:
+      - "5672:5672"     # AMQP
+      - "15672:15672"   # Panel web: http://localhost:15672 (admin / admin123)
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBIT_USER:-admin}
+      RABBITMQ_DEFAULT_PASS: ${RABBIT_PASS:-admin123}
+      RABBITMQ_ERLANG_COOKIE: ${ERLANG_COOKIE:-banco-cloud-secret-cookie}
+    volumes:
+      - rabbit1-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 10s
+      retries: 10
+
+  rabbit2:
+    image: rabbitmq:3.13-management
+    container_name: banco-rabbit-2
+    hostname: rabbit2
+    restart: unless-stopped
+    ports:
+      - "5673:5672"
+      - "15673:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBIT_USER:-admin}
+      RABBITMQ_DEFAULT_PASS: ${RABBIT_PASS:-admin123}
+      RABBITMQ_ERLANG_COOKIE: ${ERLANG_COOKIE:-banco-cloud-secret-cookie}
+    volumes:
+      - rabbit2-data:/var/lib/rabbitmq
+    depends_on:
+      rabbit1:
+        condition: service_healthy
+    command: >
+      bash -c "
+        rabbitmq-server -detached &&
+        rabbitmqctl wait /var/lib/rabbitmq/mnesia/rabbit@rabbit2.pid &&
+        rabbitmqctl stop_app &&
+        (rabbitmqctl join_cluster rabbit@rabbit1 || true) &&
+        rabbitmqctl start_app &&
+        tail -f /dev/null
+      "
+
+volumes:
+  rabbit1-data:
+  rabbit2-data:
