@@ -25,7 +25,7 @@ spring:
     username: ${RABBIT_USER:admin}
     password: ${RABBIT_PASS:admin123}
   kafka:
-    bootstrap-servers: ${KAFKA_BOOTSTRAP:localhost:9092,localhost:9093}
+    bootstrap-servers: ${KAFKA_BOOTSTRAP:localhost:9092,localhost:9093,localhost:9094}
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.springframework.kafka.support.serializer.JacksonJsonSerializer

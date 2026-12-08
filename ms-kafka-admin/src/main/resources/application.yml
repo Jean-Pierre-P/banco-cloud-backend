@@ -5,7 +5,7 @@ spring:
   application:
     name: ms-kafka-admin
   kafka:
-    bootstrap-servers: ${KAFKA_BOOTSTRAP:localhost:9092,localhost:9093}
+    bootstrap-servers: ${KAFKA_BOOTSTRAP:localhost:9092,localhost:9093,localhost:9094}
   security:
     oauth2:
       resourceserver:

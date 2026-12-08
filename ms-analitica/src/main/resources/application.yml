@@ -2,7 +2,7 @@ spring:
   application:
     name: ms-analitica
   kafka:
-    bootstrap-servers: ${KAFKA_BOOTSTRAP:localhost:9092,localhost:9093}
+    bootstrap-servers: ${KAFKA_BOOTSTRAP:localhost:9092,localhost:9093,localhost:9094}
     consumer:
       group-id: analitica-group
       auto-offset-reset: earliest

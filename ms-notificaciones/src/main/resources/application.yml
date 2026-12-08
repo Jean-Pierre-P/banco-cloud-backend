@@ -14,7 +14,7 @@ spring:
         acknowledge-mode: manual
         default-requeue-rejected: false
   kafka:
-    bootstrap-servers: ${KAFKA_BOOTSTRAP:localhost:9092,localhost:9093}
+    bootstrap-servers: ${KAFKA_BOOTSTRAP:localhost:9092,localhost:9093,localhost:9094}
     consumer:
       group-id: auditoria-group
       auto-offset-reset: earliest
