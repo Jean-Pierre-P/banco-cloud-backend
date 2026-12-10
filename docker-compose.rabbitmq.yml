@@ -33,18 +33,18 @@ services:
       RABBITMQ_ERLANG_COOKIE: ${ERLANG_COOKIE:-banco-cloud-secret-cookie}
     volumes:
       - rabbit2-data:/var/lib/rabbitmq
+    configs:
+      - source: rabbit2_cluster
+        target: /etc/rabbitmq/conf.d/20-cluster.conf
     depends_on:
       rabbit1:
         condition: service_healthy
-    command: >
-      bash -c "
-        rabbitmq-server -detached &&
-        rabbitmqctl wait /var/lib/rabbitmq/mnesia/rabbit@rabbit2.pid &&
-        rabbitmqctl stop_app &&
-        (rabbitmqctl join_cluster rabbit@rabbit1 || true) &&
-        rabbitmqctl start_app &&
-        tail -f /dev/null
-      "
+
+configs:
+  rabbit2_cluster:
+    content: |
+      cluster_formation.peer_discovery_backend = classic_config
+      cluster_formation.classic_config.nodes.1 = rabbit@rabbit1
 
 volumes:
   rabbit1-data:
