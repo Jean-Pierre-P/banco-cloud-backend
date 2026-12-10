@@ -31,6 +31,9 @@ services:
       RABBITMQ_ERLANG_COOKIE: ${ERLANG_COOKIE}
     volumes:
       - rabbit2-data:/var/lib/rabbitmq
+    configs:
+      - source: rabbit2_cluster
+        target: /etc/rabbitmq/conf.d/20-cluster.conf
     networks:
       default:
         aliases:
@@ -38,15 +41,6 @@ services:
     depends_on:
       rabbitmq:
         condition: service_healthy
-    command: >
-      bash -c "
-        rabbitmq-server -detached &&
-        rabbitmqctl wait /var/lib/rabbitmq/mnesia/rabbit@rabbit2.pid &&
-        rabbitmqctl stop_app &&
-        (rabbitmqctl join_cluster rabbit@rabbit1 || true) &&
-        rabbitmqctl start_app &&
-        tail -f /dev/null
-      "
 
   ms-notificaciones:
     build:
@@ -110,6 +104,12 @@ services:
       - caddy-data:/data
     depends_on:
       - ms-cheques
+
+configs:
+  rabbit2_cluster:
+    content: |
+      cluster_formation.peer_discovery_backend = classic_config
+      cluster_formation.classic_config.nodes.1 = rabbit@rabbit1
 
 volumes:
   rabbit-data:
